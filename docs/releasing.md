@@ -35,7 +35,13 @@ download testers are being sent for. The tag name, the release title and
 ## Trying the pipeline without spending a tag
 
 Run the `Release` workflow by hand from the Actions tab. It does everything
-except publish, and leaves the `.vsix` as a build artifact.
+except publish, and leaves the `.vsix` as a build artifact. That holds even
+if you pick a tag as the ref: only a tag push publishes, so a manual run
+cannot create a release by accident.
+
+Re-running a failed release job is safe. If the tag already has a release,
+the job replaces the attached `.vsix` and rewrites the notes rather than
+failing, so a run that died partway can simply be run again.
 
 ## Checking a package locally
 

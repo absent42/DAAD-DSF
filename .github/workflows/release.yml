@@ -63,7 +63,10 @@ jobs:
           path: build/vsix/*.vsix
 
       - name: Publish the GitHub release
-        if: github.ref_type == 'tag'
+        # A real tag push publishes. A manual run is a dry run, which is what
+        # docs/releasing.md promises, and picking a tag as the ref for a manual
+        # run must not quietly publish behind the operator's back.
+        if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
           VSIX: ${{ steps.build.outputs.name }}
@@ -90,4 +93,14 @@ jobs:
           # release, hiding the download testers are being sent for. The
           # -beta.N tag, the release title and "preview": true in the
           # manifest already say this is a beta.
-          gh release create "$GITHUB_REF_NAME" "build/vsix/$VSIX" --latest --title "$GITHUB_REF_NAME" --notes-file notes.md
+          #
+          # Create is not idempotent: it refuses a tag that already has a
+          # release. Re-running this job after a transient failure is normal,
+          # so update an existing release in place rather than failing.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists; updating it in place."
+            gh release upload "$GITHUB_REF_NAME" "build/vsix/$VSIX" --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --latest
+          else
+            gh release create "$GITHUB_REF_NAME" "build/vsix/$VSIX" --latest --title "$GITHUB_REF_NAME" --notes-file notes.md
+          fi
