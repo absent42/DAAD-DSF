@@ -1,0 +1,24 @@
+.github/**
+.claude/**
+**/node_modules/**
+.vscode/**
+.superpowers/**
+.interface-design/**
+.gitignore
+CLAUDE.md
+docs/**
+scripts/**
+src/**
+!src/webview/style.css
+test/**
+test-dsf/**
+.eslintrc.json
+tsconfig.json
+vitest.config.ts
+esbuild.mjs
+**/*.ts
+# No `!dist/**` here. vsce applies every negation after the ignore patterns,
+# whatever the order in this file, so re-including dist also re-included the
+# source maps below - a third of the package. Nothing ignores dist, so the
+# negation was never needed.
+**/*.map

@@ -1,0 +1,9 @@
+/docs/dev/
+.*/
+!.github/
+CLAUDE.md
+/test-dsf/
+node_modules/
+dist/
+*.vsix
+build/

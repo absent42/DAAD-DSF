@@ -1,0 +1,268 @@
+/* Every colour here resolves to a --vscode-* token, so the map takes the
+   reader's own theme rather than carrying a palette of its own. Hierarchy is
+   built from weight, elevation and ruled bands instead, which is what lets it
+   survive a light theme, a high-contrast theme and a 95-location map at 40%
+   zoom without a second stylesheet. */
+
+/* Column layout rather than an absolutely positioned canvas offset by a
+   hardcoded toolbar height: the toolbar grows whenever a control is added
+   and wraps to a second row in a narrow panel, and any fixed offset is
+   then wrong and the map draws over the controls. */
+body {
+  margin: 0; overflow: hidden; font: 12px var(--vscode-font-family);
+  height: 100vh; display: flex; flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- toolbar ---------------------------------------------------------- */
+
+#toolbar {
+  flex: 0 0 auto;
+  display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 7px 10px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  background: var(--vscode-editor-background);
+}
+/* Controls are grouped by what they do and the groups are divided, so the
+   bar reads as four things rather than seven. The gap inside a group is
+   deliberately tighter than the space either side of a divider: that
+   difference is what does the grouping, not the divider line itself. */
+.group { display: inline-flex; align-items: center; gap: 4px; }
+.divider {
+  width: 1px; align-self: stretch; margin: 2px 7px;
+  background: var(--vscode-panel-border);
+}
+.status { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+
+/* A field is one control with its own name attached, so the name cannot be
+   read as belonging to the control next to it - which is what happened when
+   every label and input sat in a single flat row. */
+.field {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+  border-radius: 4px;
+}
+.field > span {
+  font-size: 9px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--vscode-descriptionForeground);
+}
+.field select, .field input {
+  font: inherit; color: var(--vscode-editor-foreground);
+  background: transparent; border: 0; padding: 0; margin: 0; min-width: 0;
+}
+.field select { appearance: none; padding-right: 10px; font-weight: 600; }
+/* The native arrow is gone with appearance:none, so the field draws its own.
+   Kept as a background so it cannot be tabbed to or read as content. */
+.field:has(select) {
+  background-image: linear-gradient(45deg, transparent 50%, var(--vscode-descriptionForeground) 50%),
+                    linear-gradient(135deg, var(--vscode-descriptionForeground) 50%, transparent 50%);
+  background-size: 4px 4px, 4px 4px;
+  background-position: right 8px top 11px, right 4px top 11px;
+  background-repeat: no-repeat;
+}
+.field input { width: 11ch; }
+.field input::placeholder { color: var(--vscode-descriptionForeground); }
+.field input::-webkit-search-cancel-button { appearance: none; }
+.field:focus-within { border-color: var(--vscode-focusBorder, var(--vscode-widget-border)); }
+.field select:focus, .field input:focus { outline: none; }
+
+/* A toggle holds its state visibly rather than relying on a native checkbox,
+   which VS Code cannot theme consistently across platforms. It is still a
+   real checkbox inside a real label, so keyboard and screen readers are
+   untouched: only the indicator is redrawn. */
+.toggle {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px;
+  border: 1px solid transparent; border-radius: 4px;
+  color: var(--vscode-descriptionForeground);
+}
+.toggle:has(input:checked) {
+  color: var(--vscode-editor-foreground);
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border-color: var(--vscode-widget-border, var(--vscode-panel-border));
+}
+.toggle input {
+  appearance: none; -webkit-appearance: none; margin: 0; flex: 0 0 auto;
+  width: 9px; height: 9px; border-radius: 2px;
+  border: 1px solid var(--vscode-descriptionForeground); background: transparent;
+}
+.toggle input:checked {
+  background: var(--vscode-charts-blue); border-color: var(--vscode-charts-blue);
+}
+.toggle input:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground));
+  outline-offset: 2px;
+}
+
+#toolbar button {
+  height: 24px; padding: 0 9px; border-radius: 4px; font: inherit;
+  color: var(--vscode-editor-foreground);
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+}
+#toolbar button:hover { border-color: var(--vscode-descriptionForeground); }
+#toolbar button:active { transform: scale(0.97); }
+#toolbar button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground));
+  outline-offset: 1px;
+}
+#toolbar button[aria-expanded='true'] { border-color: var(--vscode-focusBorder, var(--vscode-descriptionForeground)); }
+
+/* The one place on the whole panel where colour is spent. Everything else is
+   drawn in the theme's own greys, which is exactly what lets a single chip
+   pull the eye across a large map. It is hidden outright when the map is
+   clean, so the chip appearing is itself the signal. */
+#warnings.chip {
+  font-weight: 600; font-variant-numeric: tabular-nums;
+  color: var(--vscode-editorWarning-foreground);
+  background: transparent;
+  border-color: var(--vscode-editorWarning-foreground);
+}
+#warnings.chip:hover { background: var(--vscode-editorWidget-background, transparent); }
+#stale { color: var(--vscode-editorWarning-foreground); }
+
+/* ---- stage ------------------------------------------------------------ */
+
+/* The stage owns the space below the toolbar and is the positioning context
+   for anything floating over the map. A panel must be a sibling of #canvas,
+   never a child: every redraw replaces #canvas's markup wholesale, which
+   would destroy a panel living inside it. */
+#stage { flex: 1 1 auto; min-height: 0; position: relative; }
+/* The map is dragged, not read: without user-select a pan starts a text
+   selection across the location labels instead, and once text is selected
+   the drag does nothing until the selection is cleared by clicking
+   elsewhere. */
+#canvas {
+  position: absolute; inset: 0; overflow: hidden; cursor: grab;
+  user-select: none; -webkit-user-select: none;
+}
+#canvas:active { cursor: grabbing; }
+
+/* Fixed to the stage, not drawn into the map, so the compass survives any
+   amount of panning. The whole layout exists to put north up; this is the
+   only chrome that premise earns. */
+.cardinals { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.cardinals b {
+  position: absolute; font-size: 9px; font-weight: 600; letter-spacing: 0.16em;
+  color: var(--vscode-descriptionForeground); opacity: 0.7;
+}
+.cardinals .c-n { top: 6px; left: 50%; transform: translateX(-50%); }
+.cardinals .c-s { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.cardinals .c-w { left: 7px; top: 50%; transform: translateY(-50%); }
+.cardinals .c-e { right: 7px; top: 50%; transform: translateY(-50%); }
+
+/* ---- floating panels -------------------------------------------------- */
+
+/* These float over the map rather than taking a column from it: the panel is
+   often narrow, and a map squeezed to make room is worse than one briefly
+   covered. */
+#legendpanel, #warningspanel {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  max-height: 80%; max-width: min(420px, calc(100% - 16px));
+  overflow-y: auto;
+  padding: 8px 10px;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground));
+  border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+  border-radius: 4px;
+  box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
+}
+#legendpanel[hidden], #warningspanel[hidden] { display: none; }
+.legend-row { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; }
+.legend-row + .legend-row { border-top: 1px solid var(--vscode-panel-border); }
+.swatch { flex: 0 0 auto; margin-top: 2px; overflow: visible; }
+.legend-text { display: flex; flex-direction: column; gap: 1px; }
+.legend-text span { color: var(--vscode-descriptionForeground); }
+
+/* Each warning is a button that reveals its line, the way clicking a
+   location on the map already does. As plain text in a title attribute
+   these were reachable only by hovering a few pixels, and not by keyboard
+   at all. */
+.warning-row {
+  display: flex; gap: 8px; align-items: baseline; width: 100%; padding: 5px 4px;
+  font: inherit; text-align: left; color: inherit;
+  background: transparent; border: 0; border-radius: 3px;
+}
+.warning-row + .warning-row { border-top: 1px solid var(--vscode-panel-border); }
+.warning-row:hover { background: var(--vscode-list-hoverBackground, var(--vscode-editor-background)); }
+.warning-row:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground));
+  outline-offset: -1px;
+}
+.warning-line {
+  flex: 0 0 auto; font-variant-numeric: tabular-nums; font-size: 10px;
+  color: var(--vscode-descriptionForeground);
+}
+
+/* ---- the map ---------------------------------------------------------- */
+
+/* Retained last-good geometry after a broken parse (spec 7.7): tinted, not
+   just labelled, so it is unmistakable at a glance rather than only in the
+   #stale text. Same warning color the freeze/stale label already uses. */
+#canvas.canvas-stale { outline: 2px solid var(--vscode-editorWarning-foreground); outline-offset: -2px; }
+#canvas.canvas-stale svg { opacity: 0.6; }
+
+/* The squared field the locations sit on. Borrowing panel-border - already
+   the map's structure-rather-than-content colour - is what keeps the grid
+   from ever competing with an edge drawn over it. */
+.grid-line { stroke: var(--vscode-panel-border); stroke-width: 1; fill: none; }
+
+/* One elevation step above the canvas, so a location reads as sitting on the
+   paper rather than as a hole cut in it. Before this the box was filled with
+   the canvas's own colour and only its outline said anything was there. */
+.node-box {
+  fill: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  stroke: var(--vscode-panel-border);
+}
+/* Divides the box's bands. Deliberately the same weight as the grid: it is
+   structure inside the box exactly as the grid is structure outside it. */
+.node-rule { stroke: var(--vscode-panel-border); stroke-width: 1; }
+/* Three tiers, and only one of them leads. The number and the stubs are
+   metadata; the name is the thing being scanned for, so it is the only text
+   in the box at full contrast and weight. Separating them by weight and
+   colour rather than by a point of font size is what keeps them apart when
+   a large map is zoomed out. */
+.node-num {
+  fill: var(--vscode-descriptionForeground); font-size: 9px;
+  font-variant-numeric: tabular-nums; letter-spacing: 0.06em;
+}
+.node-name {
+  fill: var(--vscode-editor-foreground); font-size: 12px; font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.node-ghost { opacity: 0.35; }
+/* A displaced node sits away from where its exit direction points, because
+   that cell was already occupied. That is a property of the drawing, not a
+   defect in the source, so it must not borrow editorWarning-foreground -
+   in VS Code that colour means "there is a problem with your code", and it
+   sent authors hunting the Problems panel for entries that were never
+   going to be there. Dashed and muted reads as "approximate" instead. */
+.node-displaced .node-box {
+  stroke: var(--vscode-descriptionForeground);
+  stroke-dasharray: 3 2;
+}
+.edge { stroke: var(--vscode-editor-foreground); stroke-width: 1.2; fill: none; }
+.edge-conditional { stroke-dasharray: 5 3; stroke: var(--vscode-editorInfo-foreground); }
+/* UP, DOWN, IN and OUT. The grid cannot place their two ends relative to
+   each other, so unlike a planar edge the line's path across the page says
+   nothing about direction - only that the two locations connect. Kept
+   after .edge-conditional so a conditional vertical still reads as
+   vertical. Hovering names the direction. */
+.edge-nonplanar {
+  stroke: var(--vscode-charts-green);
+  stroke-dasharray: 2 4;
+  stroke-width: 1;
+}
+.edge-ghost { opacity: 0.35; }
+.object-badge { fill: var(--vscode-charts-blue); font-size: 9px; font-weight: 500; }
+.object-potential { opacity: 0.6; font-style: italic; }
+.object-selected { fill: var(--vscode-charts-orange); font-weight: bold; }
+.stub {
+  fill: var(--vscode-descriptionForeground); font-size: 9px; font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.ambient-badge { fill: var(--vscode-charts-purple); }
+.node-dim { opacity: 0.2; }
+
+@media (prefers-reduced-motion: reduce) {
+  #toolbar button:active { transform: none; }
+}

@@ -1,0 +1,1418 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "DAAD DSF",
+  "scopeName": "source.daad-dsf",
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#preprocessor"
+    },
+    {
+      "include": "#processSection"
+    },
+    {
+      "include": "#tokSection"
+    },
+    {
+      "include": "#vocSection"
+    },
+    {
+      "include": "#conSection"
+    },
+    {
+      "include": "#objSection"
+    },
+    {
+      "include": "#textSection"
+    },
+    {
+      "include": "#ctlSection"
+    },
+    {
+      "include": "#section"
+    },
+    {
+      "include": "#string"
+    },
+    {
+      "include": "#entryMarker"
+    },
+    {
+      "include": "#indirection"
+    },
+    {
+      "include": "#label"
+    },
+    {
+      "include": "#number"
+    }
+  ],
+  "repository": {
+    "entryId": {
+      "match": "^\\s*(/\\d+)\\b",
+      "captures": {
+        "1": {
+          "name": "constant.numeric.entry.daad-dsf"
+        }
+      }
+    },
+    "ctlSection": {
+      "begin": "(?:^|\\s)(/CTL)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.section.daad-dsf"
+        }
+      },
+      "end": "(?=(?:^|\\s)/(?:CTL|TOK|VOC|STX|MTX|OTX|LTX|CON|OBJ|PRO|END)\\b)",
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#preprocessor"
+        },
+        {
+          "match": "^\\s*(\\S)\\s*$",
+          "captures": {
+            "1": {
+              "name": "constant.language.nullword.daad-dsf"
+            }
+          }
+        }
+      ]
+    },
+    "tokSection": {
+      "begin": "(?:^|\\s)(/TOK)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.section.daad-dsf"
+        }
+      },
+      "end": "(?=(?:^|\\s)/(?:CTL|TOK|VOC|STX|MTX|OTX|LTX|CON|OBJ|PRO|END)\\b)",
+      "contentName": "meta.token-table.daad-dsf",
+      "patterns": []
+    },
+    "vocSection": {
+      "begin": "(?:^|\\s)(/VOC)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.section.daad-dsf"
+        }
+      },
+      "end": "(?=(?:^|\\s)/(?:CTL|TOK|VOC|STX|MTX|OTX|LTX|CON|OBJ|PRO|END)\\b)",
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#preprocessor"
+        },
+        {
+          "match": "^\\s*(\\S+)\\s+(\\d+)\\s+(?i:(verb|noun|adjective|adverb|preposition|pronoun|conjugation))(?:\\s+([A-Za-z]))?",
+          "captures": {
+            "1": {
+              "name": "variable.language.vocabulary.daad-dsf"
+            },
+            "2": {
+              "name": "constant.numeric.word-id.daad-dsf"
+            },
+            "3": {
+              "name": "storage.type.word-class.daad-dsf"
+            },
+            "4": {
+              "name": "entity.name.tag.language.daad-dsf"
+            }
+          }
+        }
+      ]
+    },
+    "conSection": {
+      "begin": "(?:^|\\s)(/CON)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.section.daad-dsf"
+        }
+      },
+      "end": "(?=(?:^|\\s)/(?:CTL|TOK|VOC|STX|MTX|OTX|LTX|CON|OBJ|PRO|END)\\b)",
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#preprocessor"
+        },
+        {
+          "include": "#entryId"
+        },
+        {
+          "match": "^\\s*(\\S+)\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*))",
+          "captures": {
+            "1": {
+              "name": "variable.language.vocabulary.direction.daad-dsf"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "match": "\\d+$",
+                  "name": "constant.numeric.location.daad-dsf"
+                },
+                {
+                  "match": ".+"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "objSection": {
+      "begin": "(?:^|\\s)(/OBJ)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.section.daad-dsf"
+        }
+      },
+      "end": "(?=(?:^|\\s)/(?:CTL|TOK|VOC|STX|MTX|OTX|LTX|CON|OBJ|PRO|END)\\b)",
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#preprocessor"
+        },
+        {
+          "match": "^\\s*(/\\d+)\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*))\\s+(\\d+)\\s+([Y_*])\\s+([Y_*])\\s+((?:[Y_*]\\s+){15}[Y_*])\\s+(\\S+)\\s+(\\S+)",
+          "captures": {
+            "1": {
+              "name": "constant.numeric.entry.daad-dsf"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+                  "name": "constant.language.reserved.daad-dsf"
+                },
+                {
+                  "match": "[_*]$",
+                  "name": "constant.language.reserved.daad-dsf"
+                },
+                {
+                  "match": "\\d+$",
+                  "name": "constant.numeric.location.daad-dsf"
+                },
+                {
+                  "match": ".+"
+                }
+              ]
+            },
+            "3": {
+              "name": "constant.numeric.weight.daad-dsf"
+            },
+            "4": {
+              "name": "constant.language.attribute.daad-dsf"
+            },
+            "5": {
+              "name": "constant.language.attribute.daad-dsf"
+            },
+            "6": {
+              "patterns": [
+                {
+                  "match": "Y",
+                  "name": "constant.language.attribute.set.daad-dsf"
+                },
+                {
+                  "match": "[_*]",
+                  "name": "constant.language.attribute.clear.daad-dsf"
+                }
+              ]
+            },
+            "7": {
+              "name": "variable.language.vocabulary.daad-dsf"
+            },
+            "8": {
+              "name": "variable.language.vocabulary.daad-dsf"
+            }
+          }
+        },
+        {
+          "include": "#entryId"
+        }
+      ]
+    },
+    "textSection": {
+      "begin": "(?:^|\\s)(/(?:STX|MTX|OTX|LTX))\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.section.daad-dsf"
+        }
+      },
+      "end": "(?=(?:^|\\s)/(?:CTL|TOK|VOC|STX|MTX|OTX|LTX|CON|OBJ|PRO|END)\\b)",
+      "patterns": [
+        {
+          "include": "#preprocessor"
+        },
+        {
+          "include": "#entryId"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "begin": "^(?![\\s]*[/#])(?=.)",
+          "end": "$",
+          "name": "string.unquoted.text.daad-dsf",
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
+        },
+        {
+          "include": "#escape"
+        }
+      ]
+    },
+    "comment": {
+      "match": ";.*$",
+      "name": "comment.line.semicolon.daad-dsf"
+    },
+    "string": {
+      "begin": "\"",
+      "end": "\"|$",
+      "name": "string.quoted.double.daad-dsf",
+      "patterns": [
+        {
+          "include": "#escape"
+        }
+      ]
+    },
+    "escape": {
+      "match": "#[nkbgt]|\\\\[sfbkgt\\\\]|\\\\[A-P]",
+      "name": "constant.character.escape.daad-dsf"
+    },
+    "preprocessor": {
+      "match": "^\\s*#(define|ifdef|ifndef|if|else|endif|echo|userptr|int|sfx|hex|debug|defb|defw|db|dw|extern|incbin|classic|include)\\b",
+      "name": "keyword.control.preprocessor.daad-dsf"
+    },
+    "section": {
+      "match": "(?:^|\\s)/(CTL|TOK|VOC|STX|MTX|OTX|LTX|CON|OBJ|PRO|END)\\b",
+      "name": "storage.type.section.daad-dsf"
+    },
+    "processSection": {
+      "begin": "(?:^|\\s)(/PRO)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.section.daad-dsf"
+        }
+      },
+      "end": "(?=(?:^|\\s)/(?:CTL|TOK|VOC|STX|MTX|OTX|LTX|CON|OBJ|PRO|END)\\b)",
+      "patterns": [
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#preprocessor"
+        },
+        {
+          "include": "#entryLine"
+        },
+        {
+          "include": "#entryLineBare"
+        },
+        {
+          "include": "#entryMarker"
+        },
+        {
+          "include": "#argRule0"
+        },
+        {
+          "include": "#argRule1"
+        },
+        {
+          "include": "#argRule2"
+        },
+        {
+          "include": "#argRule3"
+        },
+        {
+          "include": "#argRule4"
+        },
+        {
+          "include": "#argRule5"
+        },
+        {
+          "include": "#argRule6"
+        },
+        {
+          "include": "#argRule7"
+        },
+        {
+          "include": "#argRule8"
+        },
+        {
+          "include": "#argRule9"
+        },
+        {
+          "include": "#argRule10"
+        },
+        {
+          "include": "#argRule11"
+        },
+        {
+          "include": "#argRule12"
+        },
+        {
+          "include": "#argRule13"
+        },
+        {
+          "include": "#argRule14"
+        },
+        {
+          "include": "#argRule15"
+        },
+        {
+          "include": "#argRule16"
+        },
+        {
+          "include": "#argRule17"
+        },
+        {
+          "include": "#argRule18"
+        },
+        {
+          "include": "#argRule19"
+        },
+        {
+          "include": "#indirection"
+        },
+        {
+          "include": "#label"
+        },
+        {
+          "include": "#conditionCondact"
+        },
+        {
+          "include": "#actionCondact"
+        },
+        {
+          "include": "#number"
+        }
+      ]
+    },
+    "entryLine": {
+      "match": "^(\\s*)(>)(\\s+)(\\S+)(\\s+)(\\S+)",
+      "captures": {
+        "2": {
+          "name": "keyword.operator.entry.daad-dsf"
+        },
+        "4": {
+          "name": "variable.language.vocabulary.daad-dsf"
+        },
+        "6": {
+          "name": "variable.language.vocabulary.daad-dsf"
+        }
+      }
+    },
+    "entryLineBare": {
+      "match": "^(?![\\s;#/])(?!(?:XSPLITSCR|XMESSAGE|XPICTURE|ABILITY|ADJECT1|ADJECT2|CARRIED|DESTROY|DISPLAY|DROPALL|ISNDONE|ISNOTAT|LISTOBJ|MESSAGE|NEWLINE|NEWTEXT|NOTCARR|NOTDONE|NOTSAME|NOTWORN|NOTZERO|PICTURE|PRESENT|PRINTAT|PROCESS|RAMLOAD|RAMSAVE|RESTART|SMALLER|SYNONYM|SYSMESS|TAKEOUT|WINSIZE|XUNDONE|ABSENT|ADVERB|ANYKEY|BACKAT|BIGGER|BORDER|CENTRE|CHANCE|COPYBF|COPYFF|COPYFO|COPYOF|COPYOO|CREATE|DPRINT|EXTERN|HASNAT|ISDONE|LISTAT|RANDOM|REMOVE|SAVEAT|WEIGHT|WINDOW|AUTOD|AUTOG|AUTOP|AUTOR|AUTOT|AUTOW|CLEAR|DOALL|HASAT|INKEY|INPUT|MINUS|MOUSE|NOTAT|NOTEQ|NOUN2|PAPER|PARSE|PAUSE|PLACE|PRINT|PUTIN|RESET|SETCO|SPACE|WEIGH|WHATO|WINAT|XBEEP|XLOAD|XPART|XPLAY|XSAVE|ATGT|ATLT|BEEP|CALL|DESC|DONE|DROP|EXIT|GOTO|ISAT|LOAD|MODE|MOVE|PLUS|PREP|PUTO|QUIT|REDO|SAME|SAVE|SKIP|SWAP|TIME|WEAR|WORN|XMES|ZERO|ADD|CLS|END|GET|GFX|INK|LET|MES|SET|SFX|SUB|TAB|AT|EQ|GT|LT|OK)\\b)(\\S+)(\\s+)(\\S+)",
+      "captures": {
+        "1": {
+          "name": "variable.language.vocabulary.daad-dsf"
+        },
+        "3": {
+          "name": "variable.language.vocabulary.daad-dsf"
+        }
+      }
+    },
+    "entryMarker": {
+      "match": "^\\s*>",
+      "name": "keyword.operator.entry.daad-dsf"
+    },
+    "indirection": {
+      "match": "@[A-Za-z_0-9][A-Za-z0-9_]*|\\[[^\\]]*\\]",
+      "name": "variable.other.indirection.daad-dsf"
+    },
+    "label": {
+      "match": "\\$[A-Za-z0-9_]+",
+      "name": "entity.name.label.daad-dsf"
+    },
+    "argRule0": {
+      "match": "(?<=^|\\s)(NOTAT|ATGT|ATLT|AT)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.control.condition.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.location.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule1": {
+      "match": "(?<=^|\\s)(LISTAT|AUTOP|AUTOT|DOALL|DESC|GOTO|PUTO)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.location.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule2": {
+      "match": "(?<=^|\\s)(CARRIED|NOTCARR|NOTWORN|PRESENT|ABSENT|WORN)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.control.condition.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.object.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule3": {
+      "match": "(?<=^|\\s)(DESTROY|CREATE|REMOVE|SETCO|DROP|WEAR|GET)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.object.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule4": {
+      "match": "(?<=^|\\s)(NOTZERO|ZERO)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.control.condition.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.flag.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule5": {
+      "match": "(?<=^|\\s)(RAMLOAD|DPRINT|RANDOM|WEIGHT|CLEAR|PRINT|MOVE|SET)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.flag.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule6": {
+      "match": "(?<=^|\\s)(NOTEQ|EQ|GT|LT)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.control.condition.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.flag.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule7": {
+      "match": "(?<=^|\\s)(MINUS|PLUS|LET)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.flag.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule8": {
+      "match": "(?<=^|\\s)(MESSAGE|MES)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.message.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule9": {
+      "match": "(?<=^|\\s)(COPYOO|SWAP)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.object.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.object.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule10": {
+      "match": "(?<=^|\\s)(ISNOTAT|ISAT)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.control.condition.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.object.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.location.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule11": {
+      "match": "(?<=^|\\s)(TAKEOUT|PLACE|PUTIN)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.object.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.location.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule12": {
+      "match": "(?<=^|\\s)(SYSMESS)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.sysmess.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule13": {
+      "match": "(?<=^|\\s)(NOTSAME|SMALLER|BIGGER|SAME)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.control.condition.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.flag.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.flag.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule14": {
+      "match": "(?<=^|\\s)(COPYBF|COPYFF|ADD|SUB)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.flag.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.flag.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule15": {
+      "match": "(?<=^|\\s)(PROCESS)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.process.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule16": {
+      "match": "(?<=^|\\s)(COPYOF|WEIGH)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.object.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.flag.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule17": {
+      "match": "(?<=^|\\s)(COPYFO)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.flag.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "(?:NOTCREATED|NOT_CREATED|CARRIED|WORN|HERE)$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.object.daad-dsf"
+            },
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": ".+"
+            }
+          ]
+        }
+      }
+    },
+    "argRule18": {
+      "match": "(?<=^|\\s)(ADJECT1|ADJECT2|ADVERB|NOUN2|PREP)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.control.condition.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.daad-dsf"
+            },
+            {
+              "match": ".+",
+              "name": "variable.language.vocabulary.daad-dsf"
+            }
+          ]
+        }
+      }
+    },
+    "argRule19": {
+      "match": "(?<=^|\\s)(SYNONYM)\\b(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?(?:\\s+((?:@?[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]]*\\]|@?\\d+|_|\\*)))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.action.daad-dsf"
+        },
+        "2": {
+          "patterns": [
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.daad-dsf"
+            },
+            {
+              "match": ".+",
+              "name": "variable.language.vocabulary.daad-dsf"
+            }
+          ]
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "[_*]$",
+              "name": "constant.language.reserved.daad-dsf"
+            },
+            {
+              "match": "@[A-Za-z_0-9][A-Za-z0-9_]*$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\[[^\\]]*\\]$",
+              "name": "variable.other.indirection.daad-dsf"
+            },
+            {
+              "match": "\\d+$",
+              "name": "constant.numeric.daad-dsf"
+            },
+            {
+              "match": ".+",
+              "name": "variable.language.vocabulary.daad-dsf"
+            }
+          ]
+        }
+      }
+    },
+    "conditionCondact": {
+      "match": "(?<=^|\\s)(ADJECT1|ADJECT2|CARRIED|ISNDONE|ISNOTAT|NOTCARR|NOTSAME|NOTWORN|NOTZERO|PRESENT|SMALLER|ABSENT|ADVERB|BIGGER|CHANCE|HASNAT|ISDONE|HASAT|INKEY|NOTAT|NOTEQ|NOUN2|ATGT|ATLT|ISAT|PREP|QUIT|SAME|WORN|ZERO|AT|EQ|GT|LT)\\b",
+      "name": "keyword.control.condition.daad-dsf"
+    },
+    "actionCondact": {
+      "match": "(?<=^|\\s)(XSPLITSCR|XMESSAGE|XPICTURE|ABILITY|DESTROY|DISPLAY|DROPALL|LISTOBJ|MESSAGE|NEWLINE|NEWTEXT|NOTDONE|PICTURE|PRINTAT|PROCESS|RAMLOAD|RAMSAVE|RESTART|SYNONYM|SYSMESS|TAKEOUT|WINSIZE|XUNDONE|ANYKEY|BACKAT|BORDER|CENTRE|COPYBF|COPYFF|COPYFO|COPYOF|COPYOO|CREATE|DPRINT|EXTERN|LISTAT|RANDOM|REMOVE|SAVEAT|WEIGHT|WINDOW|AUTOD|AUTOG|AUTOP|AUTOR|AUTOT|AUTOW|CLEAR|DOALL|INPUT|MINUS|MOUSE|PAPER|PARSE|PAUSE|PLACE|PRINT|PUTIN|RESET|SETCO|SPACE|WEIGH|WHATO|WINAT|XBEEP|XLOAD|XPART|XPLAY|XSAVE|BEEP|CALL|DESC|DONE|DROP|EXIT|GOTO|LOAD|MODE|MOVE|PLUS|PUTO|REDO|SAVE|SKIP|SWAP|TIME|WEAR|XMES|ADD|CLS|END|GET|GFX|INK|LET|MES|SET|SFX|SUB|TAB|OK)\\b",
+      "name": "keyword.other.action.daad-dsf"
+    },
+    "number": {
+      "match": "\\b\\d+\\b",
+      "name": "constant.numeric.daad-dsf"
+    }
+  }
+}

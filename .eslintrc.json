@@ -1,0 +1,26 @@
+{
+  "root": true,
+  "parser": "@typescript-eslint/parser",
+  "plugins": ["@typescript-eslint"],
+  "extends": ["eslint:recommended", "plugin:@typescript-eslint/recommended"],
+  "env": { "node": true, "es2022": true },
+  "overrides": [
+    {
+      "files": ["src/core/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "vscode",
+                "message": "src/core must never import vscode. Return plain JSON and convert in the extension layer."
+              }
+            ],
+            "patterns": ["vscode/*", "**/extension/**", "**/webview/**"]
+          }
+        ]
+      }
+    }
+  ]
+}

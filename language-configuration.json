@@ -1,0 +1,10 @@
+{
+  "comments": { "lineComment": ";" },
+  "brackets": [["(", ")"]],
+  "autoClosingPairs": [
+    { "open": "\"", "close": "\"", "notIn": ["comment"] },
+    { "open": "(", "close": ")" }
+  ],
+  "surroundingPairs": [["\"", "\""], ["(", ")"]],
+  "wordPattern": "[A-Za-z_@][A-Za-z0-9_]*"
+}

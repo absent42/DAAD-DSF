@@ -1,0 +1,517 @@
+{
+  "name": "daad-dsf",
+  "displayName": "DAAD DSF",
+  "description": "Map preview, compiler-parity diagnostics and language support for DAAD text adventure sources",
+  "version": "0.1.0",
+  "preview": true,
+  "publisher": "Absent42",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/absent42/DAAD-DSF.git"
+  },
+  "keywords": [
+    "daad",
+    "text adventure",
+    "dsf",
+    "sce",
+    "adventure",
+    "retro",
+    "interactive fiction",
+    "drc",
+    "diagnostics",
+    "map"
+  ],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Visualization"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "daad-dsf",
+        "aliases": [
+          "DAAD DSF",
+          "daad-dsf"
+        ],
+        "extensions": [
+          ".dsf",
+          ".DSF",
+          ".sce",
+          ".SCE"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "daad-dsf",
+        "scopeName": "source.daad-dsf",
+        "path": "./syntaxes/daad-dsf.tmLanguage.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[daad-dsf]": {
+        "files.encoding": "windows1252"
+      }
+    },
+    "semanticTokenScopes": [
+      {
+        "language": "daad-dsf",
+        "scopes": {
+          "daadLocation": [
+            "entity.name.type.daad-dsf",
+            "entity.name.type"
+          ],
+          "daadLocation.reserved": [
+            "constant.language.daad-dsf",
+            "constant.language"
+          ],
+          "daadObject": [
+            "variable.other.constant.daad-dsf",
+            "variable.other.constant"
+          ],
+          "daadFlag": [
+            "variable.parameter.daad-dsf",
+            "variable.parameter"
+          ],
+          "daadFlag.system": [
+            "support.variable.daad-dsf",
+            "support.variable"
+          ],
+          "daadMessage": [
+            "string.other.daad-dsf",
+            "string"
+          ],
+          "daadSysMessage": [
+            "string.regexp.daad-dsf",
+            "string.regexp"
+          ],
+          "daadProcess": [
+            "entity.name.function.daad-dsf",
+            "entity.name.function"
+          ],
+          "daadWord": [
+            "variable.language.daad-dsf",
+            "variable.language"
+          ],
+          "daadWord.verb": [
+            "entity.name.tag.daad-dsf",
+            "entity.name.tag"
+          ]
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "daad.showMap",
+        "title": "DAAD: Show Map",
+        "icon": "$(graph)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "daad.showMap",
+          "when": "resourceLangId == daad-dsf",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "DAAD DSF",
+      "properties": {
+        "daad.buildTarget": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "description": "Active #ifdef build target, as DRC would receive it on its command line. Null defines no target, which is the build DRC produces by default. The map sidecar overrides this per file."
+        },
+        "daad.language": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "description": "Compile language used to filter /VOC language tags, for example S or E. Null includes all words."
+        },
+        "daad.map.updateMode": {
+          "type": "string",
+          "enum": [
+            "live",
+            "onSave",
+            "manual"
+          ],
+          "enumDescriptions": [
+            "Update the map as you type, debounced.",
+            "Update the map when the file is saved.",
+            "Update the map only when the Re-layout button in the map toolbar is pressed."
+          ],
+          "default": "live",
+          "description": "When the map preview refreshes."
+        },
+        "daad.map.showPotentialObjects": {
+          "type": "boolean",
+          "default": false,
+          "description": "Include object placements harvested from PLACE and SWAP in process tables, in addition to starting placements from /OBJ."
+        },
+        "daad.map.ghostInactiveTargets": {
+          "type": "boolean",
+          "default": true,
+          "description": "Draw locations and exits belonging to other build targets in a ghosted style rather than hiding them."
+        },
+        "daad.diagnostics.undefined-symbol": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn about a symbol that is not defined anywhere in the file. This is normally an error and cannot be turned off; the toggle only takes effect when the file contains a #include, since a symbol defined in the included (unanalysed) file would otherwise be misreported."
+        },
+        "daad.diagnostics.symbol-kind-conflict": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a symbol is used as more than one kind, for example both a location and a flag."
+        },
+        "daad.diagnostics.exit-to-unknown-location": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when an exit leads to a location with no /CON or /LTX entry."
+        },
+        "daad.diagnostics.location-missing-from-con": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a location has an /LTX entry but no /CON entry."
+        },
+        "daad.diagnostics.unreachable-location": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a location cannot be reached from the start through /CON exits."
+        },
+        "daad.diagnostics.asymmetric-exit": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a map decoration when a return exit exists but is not in the opposite direction. This is drawn on the map only; it does not appear in the Problems panel."
+        },
+        "daad.diagnostics.one-way-exit": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a location has no exit back the way you came."
+        },
+        "daad.diagnostics.encoding-replacement-char": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when the file contains replacement characters, which indicates it was opened as UTF-8 rather than Windows-1252."
+        },
+        "daad.diagnostics.unknown-direction": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a word used in the /CON direction column is not in the vocabulary."
+        },
+        "daad.diagnostics.unresolved-define": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a #define expression references a symbol that is neither defined in the file nor auto-defined by DRC."
+        },
+        "daad.diagnostics.condact-args-missing": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a condact has fewer arguments than its documented arity. Older dialects omit optional arguments, so this is not an error."
+        },
+        "daad.diagnostics.voc-malformed": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a /VOC entry is missing its word, id or type, or has a non-numeric id. The entry is skipped rather than compiled."
+        },
+        "daad.diagnostics.obj-columns": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when an /OBJ entry has more leading columns than the two expected (start, weight). Extra columns are ignored. An entry with too few columns to parse is always reported as an error, independent of this setting."
+        },
+        "daad.diagnostics.no-exits": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a map decoration when a location has no connections in either direction. This is drawn on the map only; it does not appear in the Problems panel."
+        },
+        "daad.diagnostics.undrawable-movement": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a map decoration when the map cannot place a movement, for example a GOTO through an indirected flag, or one conditioned on a location range rather than a single location. This is drawn on the map only; it does not appear in the Problems panel."
+        },
+        "daad.diagnostics.unmapped-direction": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a map decoration when a direction word is not in the built-in direction lexicon and has no override, so the map cannot decide which way it points. This is drawn on the map only; it does not appear in the Problems panel."
+        },
+        "daad.diagnostics.location-out-of-range": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a condact names a location number the file does not define. DRC rejects this."
+        },
+        "daad.diagnostics.object-out-of-range": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a condact names an object number the file does not define. DRC rejects this."
+        },
+        "daad.diagnostics.message-out-of-range": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a condact names a /MTX message number the file does not define. DRC rejects this."
+        },
+        "daad.diagnostics.sysmess-out-of-range": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a condact names a /STX system message number the file does not define. DRC rejects this."
+        },
+        "daad.diagnostics.chance-out-of-range": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when CHANCE is given a percentage outside 1-99. DRC rejects this."
+        },
+        "daad.diagnostics.window-out-of-range": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when WINDOW is given a window number outside 0-7. DRC rejects this."
+        },
+        "daad.diagnostics.param-value-out-of-range": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a condact argument resolves outside 0-255, which does not fit in a byte. DRC rejects this."
+        },
+        "daad.diagnostics.entry-word-unknown": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when the verb or noun column of a process entry names a word that is not in /VOC with that word type. DRC rejects this."
+        },
+        "daad.diagnostics.condact-word-unknown": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a vocabulary argument such as ADJECT1 or PREP names a word that is not in /VOC with that word type. DRC rejects this."
+        },
+        "daad.diagnostics.obj-word-unknown": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when the noun or adjective column of an /OBJ row names a word that is not in /VOC with that word type. DRC rejects this."
+        },
+        "daad.diagnostics.indirection-not-allowed": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when @ indirection is used on any argument but the first. DRC rejects this."
+        },
+        "daad.diagnostics.deprecated-condact": {
+          "type": "boolean",
+          "default": false,
+          "description": "Warn when XSAVE, XLOAD or XBEEP is used. DRC only rejects these when compiled with -replace-xcondacts, so a default compile accepts them; off by default for that reason."
+        },
+        "daad.diagnostics.xpicture-target": {
+          "type": "boolean",
+          "default": false,
+          "description": "Warn when XPICTURE is used with a build target whose interpreter does not implement it. DRC only rejects this when compiled with -replace-xcondacts, so a default compile accepts it; off by default for that reason."
+        },
+        "daad.diagnostics.obj-start-invalid": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when an /OBJ row starts an object at a location the file does not define. DRC rejects this."
+        },
+        "daad.diagnostics.obj-weight-out-of-range": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when an object weight is above 63, DRC's maximum."
+        },
+        "daad.diagnostics.entries-not-consecutive": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a message, location or object table skips a number. DRC requires entries numbered 0 upwards with no gaps."
+        },
+        "daad.diagnostics.entry-duplicated": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a table defines the same entry number twice for the active build target."
+        },
+        "daad.diagnostics.table-overflow": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a message, system message, object text or location entry is numbered 255 or above, or when /OBJ defines more than 256 objects. DRC rejects this."
+        },
+        "daad.diagnostics.message-too-long": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when an inline quoted message given directly to XMES or XMESSAGE is longer than 511 characters. DRC rejects this."
+        },
+        "daad.diagnostics.connection-duplicate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a location's /CON entry lists the same direction more than once. DRC rejects this."
+        },
+        "daad.diagnostics.connection-word-type": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a /CON direction word is neither a verb nor a noun in /VOC. DRC rejects this."
+        },
+        "daad.diagnostics.label-undefined": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when SKIP jumps to a $label that is never declared. DRC rejects this."
+        },
+        "daad.diagnostics.label-wrong-process": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when SKIP jumps to a $label declared in a different process. DRC cannot jump between processes."
+        },
+        "daad.diagnostics.label-too-far": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a SKIP jump is further than 128 entries away. DRC's SKIP offset is a signed byte."
+        },
+        "daad.diagnostics.label-duplicate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when the same $label is declared twice in one process. DRC rejects this."
+        },
+        "daad.diagnostics.duplicate-process": {
+          "type": "boolean",
+          "default": false,
+          "description": "Warn when two /PRO headers share a number. DRC allows this and concatenates the entries, so it is off by default."
+        },
+        "daad.diagnostics.duplicate-define": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when the same #define name is defined twice on active lines. A name defined once per #ifdef branch for a per-target constant is not flagged."
+        },
+        "daad.diagnostics.directive-value-out-of-range": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when #userptr, #db/#defb or #dw/#defw is given a value outside the range DRC accepts (#userptr 0-9, #db 0-255, #dw 0-65535)."
+        },
+        "daad.diagnostics.hex-odd-length": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a #hex literal has an odd number of characters, which DRC rejects since two hex digits make one byte."
+        },
+        "daad.diagnostics.ifdef-label-unquoted": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a #ifdef or #ifndef label is not enclosed in quotes."
+        },
+        "daad.diagnostics.drcSeverity": {
+          "type": "string",
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "enumDescriptions": [
+            "Show DRC parity findings as warnings.",
+            "Show them as errors, matching DRC, which rejects all of them."
+          ],
+          "default": "warning",
+          "description": "How to show findings that DRC treats as fatal. The map is unaffected either way: it falls back to the last good parse only when the file cannot be understood."
+        }
+      }
+    },
+    "semanticTokenTypes": [
+      {
+        "id": "daadLocation",
+        "description": "A location: a room number, name or reserved word."
+      },
+      {
+        "id": "daadObject",
+        "description": "An object number or name."
+      },
+      {
+        "id": "daadFlag",
+        "description": "A flag number or name."
+      },
+      {
+        "id": "daadMessage",
+        "description": "A message number or name."
+      },
+      {
+        "id": "daadSysMessage",
+        "description": "A system message number or name."
+      },
+      {
+        "id": "daadProcess",
+        "description": "A process table number or name."
+      },
+      {
+        "id": "daadWord",
+        "description": "A vocabulary word."
+      }
+    ],
+    "semanticTokenModifiers": [
+      {
+        "id": "verb",
+        "description": "A vocabulary word declared as a verb."
+      },
+      {
+        "id": "noun",
+        "description": "A vocabulary word declared as a noun."
+      },
+      {
+        "id": "adjective",
+        "description": "A vocabulary word declared as an adjective."
+      },
+      {
+        "id": "adverb",
+        "description": "A vocabulary word declared as an adverb."
+      },
+      {
+        "id": "preposition",
+        "description": "A vocabulary word declared as a preposition."
+      },
+      {
+        "id": "pronoun",
+        "description": "A vocabulary word declared as a pronoun."
+      },
+      {
+        "id": "conjugation",
+        "description": "A vocabulary word declared as a conjugation."
+      },
+      {
+        "id": "system",
+        "description": "A flag in the system range, 0 to 63."
+      },
+      {
+        "id": "reserved",
+        "description": "A reserved location word, such as CARRIED or WORN."
+      },
+      {
+        "id": "declaration",
+        "description": "The #define site of a symbol, rather than a use."
+      }
+    ]
+  },
+  "devDependencies": {
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.90.0",
+    "@typescript-eslint/eslint-plugin": "^7.13.0",
+    "@typescript-eslint/parser": "^7.13.0",
+    "@vscode/vsce": "^3.9.2",
+    "esbuild": "^0.21.5",
+    "eslint": "^8.57.0",
+    "jsdom": "^29.1.1",
+    "tsx": "^4.23.12",
+    "typescript": "^5.4.5",
+    "vitest": "^1.6.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.3.2"
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "build:grammar": "tsx scripts/build-grammar.ts",
+    "build:colours": "tsx scripts/build-colours.ts",
+    "install:local": "node scripts/install-local.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "test": "vitest run",
+    "check:package": "tsx scripts/checkPackage.ts",
+    "test:watch": "vitest",
+    "lint": "eslint src --ext ts",
+    "typecheck": "tsc --noEmit"
+  }
+}

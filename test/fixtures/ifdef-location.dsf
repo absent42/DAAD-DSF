@@ -1,0 +1,11 @@
+/VOC
+N 2 noun
+/CON
+/20
+N 21
+#ifdef "plus3"
+/21
+#endif
+#ifdef "esxdos"
+/21
+#endif

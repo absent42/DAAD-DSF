@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<link rel="stylesheet" href="__STYLE__">
+<title>DAAD Map</title>
+</head>
+<body>
+<!-- Grouped rather than a single run of controls: what you are looking at,
+     then what is drawn, then actions, then status. The groups are what let
+     the bar wrap in a narrow panel without the reader losing which control
+     belongs to what. -->
+<div id="toolbar">
+  <div class="group">
+    <label class="field" for="target"><span>Target</span><select id="target"></select></label>
+    <label class="field" for="filter"><span>Filter</span><input id="filter" type="search" placeholder="Locations"></label>
+  </div>
+  <div class="divider"></div>
+  <div class="group">
+    <label class="toggle"><input type="checkbox" id="potential"> Potential objects</label>
+    <label class="toggle"><input type="checkbox" id="freeze"> Freeze</label>
+  </div>
+  <div class="divider"></div>
+  <div class="group">
+    <button id="relayout">Re-layout</button>
+    <button id="resetview" title="Return the map to the fitted view">Reset view</button>
+    <button id="legend" aria-expanded="false" title="What the lines, dots and colours mean">Key</button>
+  </div>
+  <div class="status">
+    <span id="stale"></span>
+    <!-- A button, not a label: the messages used to live in a title
+         attribute, which put them behind a hover on a few pixels of text
+         and out of reach of the keyboard entirely. -->
+    <button id="warnings" class="chip" aria-expanded="false" hidden></button>
+  </div>
+</div>
+<div id="stage">
+  <div id="legendpanel" role="dialog" aria-label="Map key" hidden></div>
+  <div id="warningspanel" role="dialog" aria-label="Map warnings" hidden></div>
+  <div id="canvas"></div>
+  <!-- Fixed to the stage rather than drawn into the map, so that panning
+       cannot scroll the compass off the edge. -->
+  <div class="cardinals" aria-hidden="true"><b class="c-n">N</b><b class="c-e">E</b><b class="c-s">S</b><b class="c-w">W</b></div>
+</div>
+<script nonce="__NONCE__" type="module" src="__SCRIPT__"></script>
+</body>
+</html>

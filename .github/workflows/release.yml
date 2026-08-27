@@ -1,0 +1,93 @@
+name: Release
+
+# Tagging is the whole release procedure. Pushing v0.1.0-beta.1 verifies the
+# tree, builds and inspects the VSIX, and publishes it as a GitHub prerelease
+# for beta testers. Running this by hand does everything except publish, so
+# the pipeline can be exercised without spending a tag.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      # The tag names the release; package.json names the version VS Code and
+      # the marketplace report. If they disagree, a tester installs a build
+      # whose version is not the one they were asked to install. vsce refuses
+      # a prerelease suffix in the manifest, so the beta counter lives on the
+      # tag alone and only the base version has to match.
+      - name: Check the tag matches the manifest
+        if: github.ref_type == 'tag'
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          manifest="$(node -p "require('./package.json').version")"
+          if [ "${tag%%-*}" != "$manifest" ]; then
+            echo "ERROR: tag $GITHUB_REF_NAME does not match package.json version $manifest"
+            exit 1
+          fi
+          echo "$GITHUB_REF_NAME matches manifest version $manifest"
+
+      - name: Build and inspect the VSIX
+        id: build
+        run: |
+          npm run check:package -- --out build/vsix
+          # Every beta of one version carries the same manifest version, so
+          # the filename is the only thing distinguishing beta.1 from beta.2.
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            name="daad-dsf-${GITHUB_REF_NAME#v}.vsix"
+          else
+            name="daad-dsf-$(node -p "require('./package.json').version")-dev.vsix"
+          fi
+          mv build/vsix/*.vsix "build/vsix/$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: build/vsix/*.vsix
+
+      - name: Publish the GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VSIX: ${{ steps.build.outputs.name }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          # The CHANGELOG entry for this version is the release note.
+          notes="$(awk -v v="## $version" '$0 == v {f=1; next} /^## / {f=0} f' CHANGELOG.md)"
+          [ -n "$(echo "$notes" | tr -d '[:space:]')" ] || notes="See CHANGELOG.md for what changed."
+          {
+            echo "$notes"
+            echo
+            echo "## Installing this build"
+            echo
+            echo "Download \`$VSIX\` below, then either:"
+            echo
+            echo "- open the Extensions view in VS Code, choose Install from VSIX from the ... menu, or"
+            echo "- run \`code --install-extension $VSIX\`"
+            echo
+            echo "This is a beta. Please report anything broken at $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues."
+          } > notes.md
+          # Deliberately not --prerelease. GitHub defines the latest release
+          # as the most recent non-prerelease one, so while every release is
+          # a beta that flag would leave the repository with no latest
+          # release, hiding the download testers are being sent for. The
+          # -beta.N tag, the release title and "preview": true in the
+          # manifest already say this is a beta.
+          gh release create "$GITHUB_REF_NAME" "build/vsix/$VSIX" --latest --title "$GITHUB_REF_NAME" --notes-file notes.md

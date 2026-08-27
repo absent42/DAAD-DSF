@@ -1,0 +1,29 @@
+name: CI
+
+# Tags are handled by release.yml, which reruns everything here before it
+# publishes. Leaving the tag trigger on would only duplicate the work.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      # Authoritative packaging check: builds the real VSIX and reads the
+      # archive. The .vscodeignore assertions in the test suite are text over
+      # a text file and cannot see what actually ships. Running it on every
+      # push means a leak is caught here rather than at tag time.
+      - run: npm run check:package
