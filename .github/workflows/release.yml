@@ -87,20 +87,25 @@ jobs:
             echo
             echo "This is a beta. Please report anything broken at $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues."
           } > notes.md
-          # Deliberately not --prerelease. GitHub defines the latest release
-          # as the most recent non-prerelease one, so while every release is
-          # a beta that flag would leave the repository with no latest
-          # release, hiding the download testers are being sent for. The
-          # -beta.N tag, the release title and "preview": true in the
-          # manifest already say this is a beta.
+          # Not --prerelease. GitHub defines the latest release as the most
+          # recent non-prerelease one, so while every build is a beta that flag
+          # would leave the repository with no latest release and hide the
+          # download testers are sent for. The tag, the title and "preview":
+          # true in the manifest already say this is a beta.
           #
-          # Create is not idempotent: it refuses a tag that already has a
-          # release. Re-running this job after a transient failure is normal,
-          # so update an existing release in place rather than failing.
+          # Releases are made on the GitHub website, which creates the tag and
+          # the release together. The tag push then triggers this job, so by the
+          # time it runs the release already exists and create would refuse it.
+          # Fill in the existing release instead, and leave what the author set
+          # in that form alone: their notes, and their pre-release checkbox.
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "Release $GITHUB_REF_NAME already exists; updating it in place."
+            echo "Release $GITHUB_REF_NAME exists; attaching the build to it."
             gh release upload "$GITHUB_REF_NAME" "build/vsix/$VSIX" --clobber
-            gh release edit "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --latest
+            if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body --jq .body | tr -d "[:space:]")" ]; then
+              echo "Release has no notes; supplying the generated ones."
+              gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+            fi
           else
+            # Reached when a tag is pushed without a release being made first.
             gh release create "$GITHUB_REF_NAME" "build/vsix/$VSIX" --latest --title "$GITHUB_REF_NAME" --notes-file notes.md
           fi

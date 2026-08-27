@@ -6,19 +6,24 @@ wired up and needs a personal access token first.
 
 ## Cutting a beta
 
+Releases are made on the GitHub website, not with local tags.
+
 1. Update `CHANGELOG.md`. The workflow copies the section whose heading is
    `## <version>` into the release notes, so the heading has to match
    `version` in `package.json` exactly.
-2. Commit, then tag and push the tag:
+2. Commit and push to `main`. The workflow that runs is the one in the
+   commit the tag points at, so the tag has to be created after this push or
+   it will run an older pipeline.
+3. On the repository's Releases page, draft a new release. Create the tag
+   there, in the form: `v0.1.0-beta.1`, targeting `main`. Leave the notes
+   empty to get the generated ones, or write your own and they are kept.
 
-   ```
-   git tag v0.1.0-beta.1
-   git push origin v0.1.0-beta.1
-   ```
-
-The `Release` workflow then lints, typechecks, tests, builds, verifies the
-package contents, and publishes a GitHub prerelease with the `.vsix`
-attached. The release notes carry install instructions for testers.
+Creating the release makes the tag at the same time, and the tag push
+triggers the `Release` workflow. It lints, typechecks, tests, builds,
+verifies the package contents, and attaches the `.vsix` to the release you
+just made. If you left the notes blank it fills them in from the CHANGELOG
+and adds install instructions for testers. It does not touch the pre-release
+checkbox or notes you wrote yourself: those are your call, made in that form.
 
 Beta counters live on the tag alone. `vsce` refuses a prerelease suffix in
 the manifest, so `package.json` stays at `0.1.0` across `v0.1.0-beta.1`,
@@ -26,9 +31,9 @@ the manifest, so `package.json` stays at `0.1.0` across `v0.1.0-beta.1`,
 `.vsix` is renamed after the tag, because otherwise every beta of one version
 would be called `daad-dsf-0.1.0.vsix` and testers could not tell them apart.
 
-Releases are not marked as GitHub prereleases. GitHub treats the latest
+Consider leaving the pre-release checkbox clear. GitHub treats the latest
 release as the most recent non-prerelease one, so while every build is a beta
-that flag would leave the repository with no latest release and hide the
+that checkbox leaves the repository with no latest release and hides the
 download testers are being sent for. The tag name, the release title and
 `"preview": true` in the manifest already say the build is a beta.
 
