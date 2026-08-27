@@ -37,8 +37,19 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME#v}"
           manifest="$(node -p "require('./package.json').version")"
+          # Check the shape before comparing versions. A beta counter attaches
+          # with a hyphen, v0.1.0-beta.1. Written with dots throughout it is not
+          # a version at all, and comparing it to the manifest reports a version
+          # mismatch, which sends you looking at package.json rather than the tag.
+          if ! printf %s "$tag" | grep -qE '^[0-9]+.[0-9]+.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "ERROR: tag $GITHUB_REF_NAME is not a version."
+            echo "       Expected vMAJOR.MINOR.PATCH with an optional -SUFFIX,"
+            echo "       for example v0.1.0 or v0.1.0-beta.1. Note the hyphen."
+            exit 1
+          fi
           if [ "${tag%%-*}" != "$manifest" ]; then
-            echo "ERROR: tag $GITHUB_REF_NAME does not match package.json version $manifest"
+            echo "ERROR: tag $GITHUB_REF_NAME names version ${tag%%-*},"
+            echo "       but package.json says $manifest."
             exit 1
           fi
           echo "$GITHUB_REF_NAME matches manifest version $manifest"
